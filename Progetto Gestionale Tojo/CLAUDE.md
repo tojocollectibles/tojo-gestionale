@@ -30,7 +30,7 @@ Giovanni, founder. Conosce bene Excel (pivot, un po' di Power Query) ma non prog
 4. **Importi**: tipo `numeric` in Postgres (mai float). Imponibile e IVA sempre separati.
 5. **Storico**: nessuna cancellazione fisica di utenti, prodotti, ordini o movimenti. Si disattiva o si storna. Le modifiche a prezzi, permessi e parametri finiscono in un registro (chi, quando, prima, dopo).
 6. **Import TikTok idempotente**: la riga è identificata da Order ID + SKU ID; i movimenti nascono solo dai cambi di stato (scheda 9). Ricaricare lo stesso file non deve mai cambiare la giacenza.
-7. **Migrazioni**: ogni modifica al database è un file SQL in `supabase/migrations/`, versionato.
+7. **Migrazioni**: ogni modifica al database è un file SQL in `supabase/migrations/`, versionato. Nel progetto Supabase la RLS si attiva da sola sulle nuove tabelle, ma l'accesso automatico delle nuove tabelle alla Data API è disattivato: ogni migrazione che crea una tabella deve concedere esplicitamente i permessi (GRANT ai ruoli `authenticated` e, dove serve, `anon`) e creare le policy RLS. Una tabella senza GRANT o senza policy non è leggibile dall'app.
 8. **Segreti**: nessuna chiave o password nel repository. Usa `.env.local` (in `.gitignore`) e le variabili d'ambiente di Railway. La chiave `service_role` di Supabase non va mai nel codice del browser.
 9. **Test**: test automatici per i calcoli che contano – costo medio ponderato, ripartizione dei costi reali, prezzo minimo (22% e regime del margine), commissione streamer metodo A e B, ricavo riga per riga dell'export, idempotenza dell'import – usando gli esempi numerici del documento e il CSV di esempio.
 
