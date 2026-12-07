@@ -347,6 +347,66 @@ Alla fine l'app mostra un riepilogo: ordini nuovi, aggiornati, annullati, righe 
 
 **Al salvataggio**: il nuovo prezzo vale da subito e resta nel registro (chi, quando, prima e dopo). Il prezzo minimo non si modifica a mano: cambia da solo quando cambiano costo medio o parametri del canale.
 
+## 13. Carico di apertura
+
+**Chi la usa**: Amministratore e Report (solo per i propri accordi). Serve all'avvio e quando entra merce di cui non c'è un ordine fornitore.
+
+| Campo | Obbligatorio | Note |
+| --- | --- | --- |
+| Data | Sì | Proposta: oggi |
+| Magazzino e accordo | Sì | Solo accordi ammessi nel magazzino |
+| Prodotto | Sì | Ricerca per descrizione o SKU; si può creare al volo |
+| Quantità (o pezzi unici) | Sì | Per i pezzi unici, un rigo per pezzo |
+| Costo unitario imponibile | Sì | Anche 0, con conferma |
+| IVA del costo | Sì | Anche 0 |
+| Regime IVA | Sì | 22%, margine, senza IVA |
+| Note | No | Es. "inventario di apertura dicembre 2026" |
+
+Si possono inserire più righe nello stesso carico, come in un inventario.
+
+**Controlli**: costo a 0 chiede conferma; il magazzino deve ammettere l'accordo.
+
+**Al salvataggio**: carico in magazzino e ricalcolo del costo medio. Nessun ordine fornitore, nessun costo previsto o reale da riconciliare. Il movimento è distinto dagli altri carichi nei report.
+
+## 14. Ordine di vendita manuale (versione base)
+
+**Chi la usa**: Vendite, Report, Amministratore (Agenti: Vittorio).
+
+**Canali**: B2B, Community, Fiera, Sito web, Agenti Ingrosso, Agenti Dettaglio, Agenti Speciali, Vetrina. TikTok resta all'import.
+
+**Testata**
+
+| Campo | Obbligatorio | Note |
+| --- | --- | --- |
+| Numero ordine | Automatico | Progressivo |
+| Data | Sì | Proposta: oggi |
+| Canale | Sì | Da elenco canali attivi |
+| Cliente | Sì | Nome o ragione sociale; per Fiera e Vetrina può essere "cliente al banco" |
+| Accordo | Automatico per Agenti | Tojo-Vittorio per i canali Agenti; per gli altri canali si ricava dalla merce |
+| Modalità di consegna | Sì | Spedizione, ritiro, consegna a mano |
+| Note | No |  |
+
+**Righe**
+
+| Campo | Obbligatorio | Note |
+| --- | --- | --- |
+| Prodotto | Sì | Ricerca per descrizione o SKU, con giacenza disponibile per magazzino e accordo |
+| Magazzino e accordo della merce | Sì | Proposti secondo la priorità, modificabili |
+| Quantità | Sì |  |
+| Prezzo unitario IVA inclusa | Sì | Proposto il prezzo manuale del canale o, se manca, il minimo |
+| IVA | Automatica | Dal regime del pezzo; modificabile per clienti esteri |
+
+**Controlli**: non si può vendere più della giacenza disponibile; prezzo sotto il minimo accettato con conferma.
+
+**Al salvataggio**:
+
+- **Spedizione**: merce impegnata, l'ordine entra in Spedizioni da fare; lo scarico avviene quando chi spedisce lo segna spedito (con corriere e tracking);
+- **Ritiro o consegna a mano**: lo scarico avviene quando l'ordine è segnato consegnato;
+- **Fiera e Vetrina**: l'ordine nasce già consegnato e scarica subito;
+- margine calcolato dalla data dell'ordine, con commissione e costo fisso del canale.
+
+Incassi e casse arrivano con la fase 2: fino ad allora l'ordine non registra il pagamento.
+
 ## Riepilogo delle funzioni
 
 Tutte le funzioni della fase 1, con chi le usa e da dove si aprono. I nomi delle voci di menu sono una proposta.
@@ -377,3 +437,5 @@ Tutte le funzioni della fase 1, con chi le usa e da dove si aprono. I nomi delle
 | Elenco prezzi | 12 | Tutti | Menu Prezzi |
 | Modifica del prezzo manuale | 12 | Solo con il permesso "modifica prezzi" | Menu Prezzi → cella del prezzo |
 | Report (Magazzino, Acquisti, Materiale in arrivo, Spedizioni da fare, Vendite e margine, Live) | – | Secondo ruolo e accordi | Menu Report |
+| Carico di apertura | 13 | Amministratore, Report | Menu Magazzino → Carico di apertura |
+| Ordine di vendita manuale | 14 | Vendite, Report, Amministratore | Menu Vendite → Nuovo ordine |

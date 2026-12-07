@@ -190,6 +190,7 @@ La giacenza non si scrive mai a mano: è la somma dei movimenti. Ogni movimento 
 | Rettifica inventariale | Correzione della giacenza dopo un conteggio fisico, con motivo obbligatorio | Differenza inventariale |
 | Carico in conto deposito | Entra merce di un depositante, che resta sua | Nessuno |
 | Restituzione al depositante | Esce merce invenduta di un depositante | Nessuno |
+| Carico di apertura | Entra la merce già presente all'avvio del gestionale, con costo unitario, accordo e magazzino, senza ordine fornitore | Nessuno |
 
 **Rettifiche inventariali**: le può fare solo chi ha il permesso speciale "rettifiche inventario", attivabile solo da Giovanni. Ogni rettifica registra utente, data, giacenza prima e dopo, valore a costo e motivo (conteggio, smarrimento, errore di carico, ...). Le differenze hanno un loro report.
 
@@ -451,23 +452,26 @@ Permessi speciali, a livello di singolo utente e indipendenti dal ruolo. Sono in
 
 Si costruisce in tre fasi. Ogni fase si usa davvero prima di passare alla successiva, e prima di ogni fase si scrivono le schede delle sue funzioni (chi la usa, campi, controlli, cosa succede al salvataggio).
 
-1. **Fase 1 – Magazzino, acquisti e TikTok** (il lavoro di tutti i giorni)
+1. **Fase 1 – Magazzino, acquisti e vendite** (il lavoro di tutti i giorni)
    - Utenti, ruoli, permessi speciali, visibilità per accordo nel database
    - Impostazioni: entità, accordi con quote e date, magazzini, canali con parametri, fornitori, casse, fandom, streamer, priorità di scarico
    - Prodotti e SKU: tipi, bustine contenute, prodotto contenuto, gestione a quantità o a pezzo unico
+   - Carico di apertura: la merce già presente sugli scaffali entra con il suo costo, senza ordine fornitore
    - Ordini fornitore con stati, entrata merce, costo previsto e reale (yen, Wise, spedizione, dazio, IVA), ripartizione per valore, ricalcolo all'indietro
    - Movimenti: trasferimenti, passaggi tra entità con richiesta e approvazione, grading, trasformazioni (box, mystery), rettifiche inventariali
    - Import dell'export TikTok: ordini, abbinamento per descrizione e SKU ID memorizzati, annullati, resi di grado A–D con rimborsi
+   - Ordini di vendita manuali in versione base per B2B, Community, Fiera, Sito web, Agenti (accordo Tojo-Vittorio) e Vetrina: ordine, merce impegnata, spedizione, scarico; senza casse e incassi
    - Live: sessioni, scarico delle aste a fine live, costo streamer (fisso, orario, fasce con metodo A/B)
    - Prezzi: prezzo minimo per canale (anche regime del margine) e prezzo manuale con permesso
    - Margine giornaliero per entità, accordo, canale e live
    - Report: Magazzino, Acquisti, Materiale in arrivo, Spedizioni da fare, Vendite e margine, Live
-2. **Fase 2 – Altri canali, casse e soci**
-   - Ordini di vendita manuali per B2B, Community, Fiera, Conto vendita, Sito web, Agenti (accordo Tojo-Vittorio) e Vetrina, con merce impegnata
+2. **Fase 2 – Casse, soci e conti vendita**
+   - Incassi degli ordini di vendita, con data e cassa
    - Costi dell'entità, anche assegnati a un canale (affitto vetrina), e fatture TikTok
    - Casse: incassi, pagamenti, giroconti, saldi per cassa ed entità
-   - Liquidazione delle quote e report Quote soci; conto deposito di terzi (carico, crediti, estratto per il depositante, collegamento alle live)
-   - Ruolo Vetrina per Luigi
+   - Liquidazione delle quote e report Quote soci
+   - Conto vendita (merce nostra presso altri) e conto deposito di terzi (carico, crediti, estratto per il depositante, collegamento alle live)
+   - Ruolo Vetrina per Luigi; esportazione in Excel dei report; codice a barre (EAN) sui prodotti, per cercarli inquadrandoli con il telefono; sessione di inventario per contare un intero magazzino e registrare le differenze in una volta
 3. **Fase 3 – Previsione e cruscotti**
    - Previsione di cassa per entità e per cassa, con incassi "da definire"
    - Cruscotto per chi ha il ruolo Report
