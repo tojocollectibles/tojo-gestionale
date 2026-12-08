@@ -12,7 +12,7 @@ Ogni scheda dice chi usa la funzione, quali campi si compilano, quali controlli 
 | Email | Sì | Serve per il login; l'utente riceve un invito |
 | Ruoli | Sì, almeno uno | Report, Live, Magazzino, Spedizioni, Vendite, Vetrina (più di uno) |
 | Accordi | Sì, almeno uno | Accordi su cui lavora; con il ruolo Report ne vede anche costi, margini e quote |
-| Magazzini | Solo per il ruolo Vetrina | Magazzini visibili (VetrinaLuigi) |
+| Magazzini | Solo per il ruolo Vetrina (fase 2) | Magazzini visibili (VetrinaLuigi) |
 | Streamer | No | Se fa live: collegamento alla sua tariffa |
 | Modifica prezzi | No | Interruttore |
 | Vede costi | No | Interruttore |
@@ -161,9 +161,9 @@ Cinque funzioni con la stessa struttura: prodotto, quantità, da dove a dove, no
 | Funzione | Chi la usa | Campi specifici | Al salvataggio |
 | --- | --- | --- | --- |
 | Trasferimento | Magazzino, Amministratore | Magazzino di partenza e di arrivo, prodotto, quantità | La merce cambia magazzino, stesso accordo e stesso costo |
-| Richiesta di passaggio tra entità | Tutti | Prodotto, quantità, accordo di partenza e di destinazione, magazzino, motivo | Stato "in attesa"; notifica a chi può approvare. Con l'approvazione la merce cambia accordo al costo medio; se rifiutata, resta dov'è |
+| Richiesta di passaggio tra entità | Tutti | Prodotto, quantità, accordo e magazzino di partenza, accordo e magazzino di arrivo (deve ammettere l'accordo di arrivo), motivo | Stato "in attesa"; notifica a chi può approvare. Con l'approvazione la merce cambia accordo al costo medio; se rifiutata, resta dov'è |
 | Invio a grading | Magazzino, Amministratore | Carte (pezzi unici o quantità), società di grading, data, costo previsto del grading | Le carte passano allo stato "in grading" e non sono vendibili |
-| Rientro da grading | Magazzino, Amministratore | Carte rientrate, voto e numero certificato, costo reale del grading | Per ogni carta nasce un pezzo unico di tipo gradata, con costo = costo carta + quota del costo di grading |
+| Rientro da grading | Magazzino, Amministratore | Carte rientrate, voto e numero certificato, costo reale del grading | Per ogni carta nasce un pezzo unico sotto la SKU della carta gradata (una SKU per carta, es. "Pikachu 151 JAP gradata"; i pezzi hanno voto, certificato e prezzo propri), con costo = costo carta + quota del costo di grading |
 | Rettifica inventariale | Solo con il permesso "rettifiche inventario" | Magazzino, prodotto, quantità contata, motivo (conteggio, smarrimento, errore di carico, altro) | L'app calcola la differenza con la giacenza; la differenza entra a costo medio nel report delle differenze inventariali |
 
 **Controlli comuni**: non si può spostare o scaricare più della giacenza disponibile; la richiesta di passaggio la approva l'Amministratore o un utente Report dell'accordo che cede.
@@ -238,15 +238,15 @@ Per lo sviluppo si usa come esempio un export reale, con i dati personali già o
 
 | Caso | Riconosciuto da | Cosa succede |
 | --- | --- | --- |
-| Asta in live | Descrizione d'asta (es. "Asta vista in live", "Aste Live") | Ricavo attribuito alla sessione live dello stesso account e orario; nessuno scarico (lo fa lo streamer) |
-| Shop | Qualsiasi altra descrizione | Abbinamento al prodotto: prima per descrizione, poi per SKU ID memorizzato; se non trova, va in "da abbinare" |
+| Asta in live | SKU ID TikTok segnato come "asta" (si segna una volta, come l'abbinamento memorizzato; la prima volta la riga va in "da abbinare" e lo si indica lì) | Ricavo attribuito alla sessione live dello stesso account e orario; nessuno scarico (lo fa lo streamer) |
+| Shop | SKU ID non segnato come asta | Abbinamento al prodotto: prima per descrizione, poi per SKU ID memorizzato; se non trova, va in "da abbinare" |
 
-**Entità e accordo**: per le righe con Creator Handle (vendite in live) l'entità si ricava dall'account con la corrispondenza nelle impostazioni (pokealbepep → PokeAlb, tojocollectibles → Tojo). Le righe con Creator Handle vuoto (vendite da schede prodotto o video) creano l'ordine nello stato "accordo da assegnare": finché l'Amministratore non indica l'accordo, l'ordine non scarica merce e non entra nei margini. Un elenco mostra gli ordini da assegnare.
+**Entità e accordo**: per le righe d'asta l'entità la decide l'account (Creator Handle), perché la merce la scarica lo streamer della live di quell'account (pokealbepep → PokeAlb, tojocollectibles → Tojo). Per le righe shop il margine segue la merce scaricata: accordo e magazzino della riga, qualunque account abbia fatto la vendita (live, video o scheda prodotto); l'account resta come informazione. Le righe shop senza Creator Handle che non trovano un accordo proponibile restano nello stato "accordo da assegnare" finché l'Amministratore non lo indica; un elenco le mostra.
 
 **Al salvataggio dell'import**, per ogni ordine:
 
 - **Da spedire**: ordine creato, merce impegnata, compare in Spedizioni da fare;
-- **Spedito o Completato**: scarico della merce al costo medio, margine calcolato con commissione e costo fisso del canale;
+- **Spedito o Completato**: scarico della merce al costo medio, margine calcolato con la commissione del canale e la spedizione reale a carico dall'export (il costo fisso S serve solo al prezzo minimo);
 - **Delivered Time presente**: incasso previsto il lunedì successivo;
 - **Annullato prima della spedizione**: impegno liberato; annullato dopo: diventa un reso da classificare.
 

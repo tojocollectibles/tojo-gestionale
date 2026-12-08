@@ -181,7 +181,7 @@ La giacenza non si scrive mai a mano: è la somma dei movimenti. Ogni movimento 
 | Trasferimento | Da un magazzino all'altro, stesso accordo | Nessuno |
 | Passaggio tra entità | Cambia entità o accordo, a prezzo di costo | Nessuno per chi cede |
 | Invio a grading | Il pezzo va in conto lavorazione, stato "in grading" | Nessuno |
-| Rientro da grading | Nuovo SKU (carta gradata), costo = costo carta + costo grading | Nessuno |
+| Rientro da grading | Nuovo pezzo unico sotto la SKU della carta gradata, costo = costo carta + costo grading | Nessuno |
 | Vendita | Scarico al costo medio quando l'ordine è spedito o consegnato, ricavo per canale | Margine |
 | Scarico live | Prodotti usati in una live, a fine serata | Margine della live |
 | Annullamento | Prima della spedizione libera la merce impegnata; dopo la spedizione diventa un reso | Storno della vendita |
@@ -340,7 +340,7 @@ Il margine della live comprende entrambe le vendite, con il dettaglio asta e sho
 | Francesco | Tojo | Nessuno |
 | Alessio | Tojo | 8 € l'ora + commissione sul margine netto a fasce |
 
-Fasce della commissione di Alessio, sul venduto della live. Il margine netto su cui si calcola la percentuale è dopo il compenso orario: con 100 € di margine e 2 ore di live, la base è 100 − 16 = 84 €.
+Fasce della commissione di Alessio, sul venduto della live IVA inclusa (quello che pagano i clienti). Il margine netto su cui si calcola la percentuale è dopo il compenso orario: con 100 € di margine e 2 ore di live, la base è 100 − 16 = 84 €.
 
 | Venduto della live | Commissione sul margine netto |
 | --- | --- |
@@ -478,5 +478,29 @@ Si costruisce in tre fasi. Ogni fase si usa davvero prima di passare alla succes
    - Canali rimandati (eBay, Vinted, Cardmarket) e import degli ordini del sito web
 
 Schede delle funzioni della fase 1: Schede fase 1
+
+**Decisioni della revisione dello schema (8 dicembre 2026)**, in risposta ai punti sollevati da Claude Code:
+
+| # | Tema | Decisione |
+| --- | --- | --- |
+| 1 | Costo fisso TikTok | Nel margine reale si usa la spedizione reale dell'export (Shipping Fee Seller Discount, una volta per ordine). S serve solo nella formula del prezzo minimo |
+| 2 | Riconoscimento aste | Lo SKU ID TikTok si segna come "asta" una volta sola, non si usa la descrizione |
+| 3 | Entità delle vendite | Aste: entità dall'account. Shop: il margine segue l'accordo della merce scaricata, qualunque account abbia venduto |
+| 4 | Luigi | Accordo Tojo 100%, ruolo Vetrina senza costi e con il solo magazzino VetrinaLuigi; ruolo Vetrina in fase 2 |
+| 5 | Accordo dell'ordine di vendita | Su ogni riga, non in testata |
+| 6 | Passaggio tra entità | Servono magazzino di partenza e di arrivo |
+| 7 | Margine della live | Netto IVA come il resto. Le fasce di Alessio si calcolano sul venduto IVA inclusa |
+| 8 | Carte gradate | Una SKU per carta, con sotto i pezzi unici (voto, certificato, prezzo propri) |
+| 9 | Fornitori | Si aggiunge il regime IVA abituale |
+| 10 | Priorità di scarico | Anche per canale, per gli ordini manuali |
+| 11 | Canali Agenti | Solo merce Tojo 100%, bloccato |
+| 12 | Resi su righe d'asta | Chi registra il reso indica il prodotto, tra quelli scaricati in quella live |
+| 13 | Danneggiati all'entrata merce | Chi riceve sceglie "entra come usato" o "differenza da chiudere"; la scheda prodotto ha un campo facoltativo "versione usata" |
+| 14 | Permesso "vede costi" | Solo sugli accordi assegnati all'utente |
+| 15 | Ruolo Spedizioni | Vede gli ordini da spedire di tutti gli accordi |
+| 16 | Spedizioni da fare | Raggruppate per pacco (Package ID), con gli ordini dentro |
+| 17 | Fattura prima dell'arrivo completo | L'ordine resta "Ricevuto in parte"; i pezzi che entrano dopo prendono il costo reale |
+| 18 | Posizione dei file | Documenti e codice nella radice del repository, come in CLAUDE.md |
+| 19 | Pubblicazione | Railway |
 
 **Punti da decidere**: nessuno al momento. Da far verificare al commercialista: la formula del prezzo minimo per i pezzi in regime del margine.
